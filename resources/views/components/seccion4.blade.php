@@ -1,10 +1,8 @@
 <div x-show="step === 4" x-cloak x-transition:enter="transition ease-out duration-300" class="space-y-10 pt-8">
-
     <div class="max-w-3xl mx-auto space-y-10 px-4">
         <div>
             <h2 class="text-3xl font-black text-slate-800 tracking-tight mt-1">IV. Biología de la especie</h2>
         </div>
-
         <div class="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-200/80 space-y-6">
             <div>
                 <h3 class="text-[22px] font-bold text-slate-700 tracking-tight flex items-center">1. Ciclo biológico</h3>
@@ -77,13 +75,6 @@
                     'placeholder' => 'Selecciona forma(s) de vida...'
                 ])
             </div>
-
-            <div class="space-y-2 pt-2 border-t border-slate-100">
-                <label class="text-sm font-bold text-slate-700 flex items-center justify-between">
-                    <span>Información adicional</span>
-                </label>
-                <textarea id="tiny-forma-vida-ia" x-model="form.infoAddUsoHabitat" class="w-full rounded-2xl border border-slate-200 p-4 text-sm bg-slate-50/50" placeholder="Información adicional"></textarea>
-            </div>
         </div>
 
         <div class="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-200/80 space-y-6">
@@ -98,13 +89,17 @@
                 </div>
                 <div>
                     <label class="text-[22px] font-bold text-slate-700 tracking-tight flex items-center mb-2">4. Estrategia trófica</label>
-                    <select x-model="form.estrategia_trofica"
-                            class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm font-medium focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
-                        <option value="">Selecciona estrategia trófica...</option>
-                        <template x-for="item in estrategiaTroficaOptions" :key="item.v">
-                            <option :value="item.v" x-text="item.t" :selected="form.estrategia_trofica == item.v"></option>
-                        </template>
-                    </select>
+                    @include('components.multi-select', [
+                        'model' => 'form.estrategia_trofica',
+                        'options' => 'estrategiaTroficaOptions',
+                        'placeholder' => 'Selecciona estrategia(s) trófica(s)...'
+                    ])
+                </div>
+                <div class="space-y-2 pt-2 border-t border-slate-100">
+                    <label class="text-[16px] font-bold text-slate-700 tracking-tight flex items-center">
+                        Información adicional de alimentación y estrategia trófica
+                    </label>
+                    <textarea id="tiny-alimentacion-ia" x-model="form.alimentacion_ia" class="w-full rounded-2xl border border-slate-200 p-4 text-sm bg-slate-50/50" placeholder="Información adicional sobre alimentación y estrategia trófica..."></textarea>
                 </div>
             </div>
         </div>
@@ -264,31 +259,35 @@
                 </div>
             </div>
 
-            <div>
+            <div class="space-y-4">
                 @include('components.input-rangos', [
                     'label' => 'g) Ámbito hogareño',
                     'modelMin' => 'form.ambito_hogareno_min',
                     'modelMax' => 'form.ambito_hogareno_max',
                     'modelPromedio' => 'form.ambito_hogareno_promedio'
                 ])
+                <div class="space-y-1 pt-1">
+                    <label class="text-[16px] font-bold text-slate-700 tracking-tight flex items-center">Información adicional de ámbito hogareño</label>
+                    <textarea id="tiny-ambito-hogareno-ia" x-model="form.ambito_hogareno_ia" placeholder="Información adicional sobre ámbito hogareño..." class="w-full rounded-xl border border-slate-200 p-3 text-sm bg-white"></textarea>
+                </div>
             </div>
 
-                <div>
-                    <label class="text-[16px] font-bold text-slate-700 tracking-tight flex items-center mb-2">h) Mecanismos de defensa</label>
-                    @include('components.multi-select', [
-                        'model' => 'form.mecanismos_defensa',
-                        'options' => 'mecanismosDefensaOptions',
-                        'placeholder' => 'Selecciona mecanismos de defensa...'
-                    ])
-                </div>
-                <div>
-                    <label class="text-[16px] font-bold text-slate-700 tracking-tight flex items-center mb-2">i) Organización social</label>
-                    @include('components.multi-select', [
-                        'model' => 'form.organizacion_social',
-                        'options' => 'organizacionSocialOptions',
-                        'placeholder' => 'Selecciona organización social...'
-                    ])
-                </div>
+            <div>
+                <label class="text-[16px] font-bold text-slate-700 tracking-tight flex items-center mb-2">h) Mecanismos de defensa</label>
+                @include('components.multi-select', [
+                    'model' => 'form.mecanismos_defensa',
+                    'options' => 'mecanismosDefensaOptions',
+                    'placeholder' => 'Selecciona mecanismos de defensa...'
+                ])
+            </div>
+            <div>
+                <label class="text-[16px] font-bold text-slate-700 tracking-tight flex items-center mb-2">i) Organización social</label>
+                @include('components.multi-select', [
+                    'model' => 'form.organizacion_social',
+                    'options' => 'organizacionSocialOptions',
+                    'placeholder' => 'Selecciona organización social...'
+                ])
+            </div>
         </div>
 
         <div x-show="form.Reino === 'Plantae'" class="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-200/80 space-y-10">
@@ -725,7 +724,13 @@
                     'label' => 'f) Tiempo entre eventos reproductivos',
                     'modelMin' => 'form.tiempo_eventos_min',
                     'modelMax' => 'form.tiempo_eventos_max',
-                    'modelPromedio' => 'form.tiempo_eventos_promedio'
+                    'showPromedio' => false,
+                    'modelUnidad' => 'form.tiempo_eventos_unidad',
+                    'optionsUnidad' => [
+                        'dias' => 'Días',
+                        'meses' => 'Meses',
+                        'anos' => 'Años'
+                    ]
                 ])
                 <label style="margin-top: 20px" class="text-[16px] font-bold text-slate-700 tracking-tight flex items-center">Información adicional</label>
                 <textarea id="tiny-tiempo-eventos-ia" x-model="form.tiempo_eventos_ia" placeholder="Información adicional de tiempo entre eventos reproductivos" class="w-full rounded-xl border border-slate-200 p-3 text-sm bg-slate-50/50 mt-2"></textarea>
@@ -739,6 +744,10 @@
                 <div>
                     <label class="text-[16px] font-bold text-slate-700 tracking-tight flex items-center mb-1">h) Duración de la vida reproductiva</label>
                     <textarea id="tiny-duracion-vida-reproductiva" x-model="form.duracion_vida_reproductiva" placeholder="Duración de la vida reproductiva" class="w-full rounded-xl border border-slate-200 p-3 text-sm bg-slate-50/50 min-h-[80px]"></textarea>
+                </div>
+                <div>
+                    <label class="text-[16px] font-bold text-slate-700 tracking-tight flex items-center mb-1">i) Época del año y frecuencia del apareamiento</label>
+                    <textarea id="tiny-epoca-apareamiento" x-model="form.epoca_frecuencia_apareamiento" placeholder="Época del año y frecuencia del apareamiento..." class="w-full rounded-xl border border-slate-200 p-3 text-sm bg-slate-50/50 min-h-[80px]"></textarea>
                 </div>
             </div>
 
@@ -837,9 +846,9 @@
 
         </div>
 
-        <div class="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-200/80 space-y-6">
-            <h3 class="text-[22px] font-bold text-slate-700 tracking-tight flex items-center"
-                x-text="form.Reino === 'Animalia' ? '7. Dispersión' : (form.Reino === 'Plantae' ? '6. Dispersión' : '5. Dispersión')">
+        <div x-show="form.Reino === 'Plantae'" class="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-200/80 space-y-6">
+            <h3 class="text-[22px] font-bold text-slate-700 tracking-tight flex items-center">
+                6. Dispersión
             </h3>
 
             <div>
